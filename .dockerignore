@@ -1,0 +1,13 @@
+.venv
+.git
+.env
+__pycache__
+.pytest_cache
+.ruff_cache
+mlruns
+mlartifacts
+notebooks
+datasets
+screenshots
+report
+presentation

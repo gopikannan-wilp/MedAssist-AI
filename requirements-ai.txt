@@ -1,0 +1,11 @@
+transformers
+datasets
+accelerate
+peft
+sentence-transformers
+evaluate
+rouge-score
+nltk
+torch
+torchvision
+mlflow

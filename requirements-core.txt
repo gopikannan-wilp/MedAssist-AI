@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-dotenv
+python-multipart
+httpx
+requests
+openai
+pillow
+pandas
+numpy
+scikit-learn
+matplotlib
+pytest
+pytest-asyncio
+ruff
