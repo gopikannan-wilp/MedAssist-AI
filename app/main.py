@@ -1,3 +1,5 @@
+from app.middleware.request_logger import RequestLoggingMiddleware
+
 from fastapi import FastAPI
 
 from app.api.routes.health import router as health_router
@@ -14,6 +16,7 @@ app = FastAPI(
     ),
 )
 
+app.add_middleware(RequestLoggingMiddleware)
 app.include_router(health_router)
 
 
