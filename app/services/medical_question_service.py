@@ -1,3 +1,8 @@
+from openai import APIConnectionError, APIError, APITimeoutError
+
+from app.core.logger import logger
+from app.prompts.registry import MEDICAL_QA_PROMPT
+from app.providers.provider_factory import get_text_provider
 from app.schemas.medical_question import (
     MedicalQuestionRequest,
     MedicalQuestionResponse,
@@ -12,6 +17,52 @@ DISCLAIMER = (
 class MedicalQuestionService:
     def answer(
         self,
+        request: MedicalQuestionRequest,
+    ) -> MedicalQuestionResponse:
+        provider = get_text_provider()
+
+        if provider is not None:
+            user_prompt = f"Question: {request.question}"
+
+            if request.patient_context:
+                user_prompt += (
+                    f"\nOptional context: {request.patient_context}"
+                )
+
+            try:
+                result = provider.generate(
+                    system_prompt=MEDICAL_QA_PROMPT.system_prompt,
+                    user_prompt=user_prompt,
+                    prompt_version=MEDICAL_QA_PROMPT.version,
+                    temperature=0.2,
+                    max_tokens=500,
+                )
+
+                return MedicalQuestionResponse(
+                    answer=result.text,
+                    model_name=result.model_name,
+                    provider=result.provider,
+                    confidence=0.80,
+                    disclaimer=DISCLAIMER,
+                )
+
+            except (
+                APIConnectionError,
+                APITimeoutError,
+                APIError,
+                RuntimeError,
+                ValueError,
+            ) as exc:
+                logger.warning(
+                    "Hosted provider failed for medical question; "
+                    "using local fallback. error=%s",
+                    exc,
+                )
+
+        return self._local_answer(request)
+
+    @staticmethod
+    def _local_answer(
         request: MedicalQuestionRequest,
     ) -> MedicalQuestionResponse:
         question = request.question.lower()
