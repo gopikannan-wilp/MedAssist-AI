@@ -1,9 +1,9 @@
-from app.middleware.request_logger import RequestLoggingMiddleware
-
 from fastapi import FastAPI
 
 from app.api.routes.health import router as health_router
+from app.api.routes.metrics import router as metrics_router
 from app.core.config import get_settings
+from app.middleware.request_logger import RequestLoggingMiddleware
 
 settings = get_settings()
 
@@ -17,7 +17,9 @@ app = FastAPI(
 )
 
 app.add_middleware(RequestLoggingMiddleware)
+
 app.include_router(health_router)
+app.include_router(metrics_router)
 
 
 @app.get("/", tags=["Root"])
@@ -26,4 +28,6 @@ def root() -> dict[str, str]:
         "message": "Welcome to MediAssist AI",
         "documentation": "/docs",
         "health": "/health",
+        "metrics": "/metrics",
     }
+
