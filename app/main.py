@@ -4,6 +4,7 @@ from app.api.routes.health import router as health_router
 from app.api.routes.medical_classification import (
     router as medical_classification_router,
 )
+from app.api.routes.medical_image import router as medical_image_router
 from app.api.routes.medical_question import router as medical_question_router
 from app.api.routes.metrics import router as metrics_router
 from app.api.routes.prescription import router as prescription_router
@@ -30,6 +31,7 @@ app.include_router(medical_question_router)
 app.include_router(summarization_router)
 app.include_router(prescription_router)
 app.include_router(medical_classification_router)
+app.include_router(medical_image_router)
 
 
 @app.get("/", tags=["Root"])
