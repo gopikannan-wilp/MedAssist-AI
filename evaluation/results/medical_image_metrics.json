@@ -1,0 +1,11 @@
+{
+  "accuracy": 0.98,
+  "precision": 0.9807692307692308,
+  "recall": 0.98,
+  "f1": 0.9799919967987194,
+  "best_validation_accuracy": 1.0,
+  "classes": [
+    "abnormal",
+    "normal"
+  ]
+}
