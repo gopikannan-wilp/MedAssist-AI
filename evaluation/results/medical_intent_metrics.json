@@ -1,0 +1,33 @@
+{
+  "dataset_records": 3000,
+  "records_per_class": 600,
+  "split": {
+    "train": 2400,
+    "validation": 300,
+    "test": 300
+  },
+  "model_name": "distilbert-base-uncased",
+  "tokenizer_name": "distilbert-base-uncased",
+  "quick_mode": false,
+  "labels": [
+    "appointment",
+    "general",
+    "medication",
+    "symptoms",
+    "test_result"
+  ],
+  "validation": {
+    "validation_loss": 0.006079157814383507,
+    "validation_accuracy": 1.0,
+    "validation_precision": 1.0,
+    "validation_recall": 1.0,
+    "validation_f1": 1.0
+  },
+  "test": {
+    "test_loss": 0.006085637956857681,
+    "test_accuracy": 1.0,
+    "test_precision": 1.0,
+    "test_recall": 1.0,
+    "test_f1": 1.0
+  }
+}
