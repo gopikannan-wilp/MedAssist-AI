@@ -8,10 +8,11 @@ httpx
 requests
 openai
 pillow
-pandas
+pandas==2.3.3
 numpy
 scikit-learn
 matplotlib
 pytest
 pytest-asyncio
 ruff
+streamlit
