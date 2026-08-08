@@ -1,18 +1,35 @@
-.venv/
-.env
+# Python cache
 __pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
-.ipynb_checkpoints/
-.DS_Store
-mlruns/
-mlartifacts/
-logs/*.log
-artifacts/*
-!artifacts/.gitkeep
-datasets/raw/*
-datasets/processed/*
-!datasets/raw/.gitkeep
-!datasets/processed/.gitkeep
+*.pyc
+
+# Virtual environment
 wilp-bits-api2/
+venv/
+.env/
+
+# Environment secrets
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Mac
+.DS_Store
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# Model cache
+.cache/
+huggingface/
+
+# Temporary files
+*.tmp
+
+# Backup folders
+*_backup/
+

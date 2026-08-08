@@ -1,103 +1,82 @@
 from __future__ import annotations
 
-from typing import ClassVar
+from pathlib import Path
+
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from app.schemas.medical_classification import (
     MedicalClassificationRequest,
     MedicalClassificationResponse,
 )
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+MODEL_PATH = (
+    PROJECT_ROOT
+    / "artifacts"
+    / "models"
+    / "medical-intent-distilbert"
+)
+
 
 class MedicalClassificationService:
-    _category_terms: ClassVar[dict[str, list[str]]] = {
-        "symptoms": [
-            "pain",
-            "fever",
-            "cough",
-            "nausea",
-            "dizzy",
-            "headache",
-            "fatigue",
-            "symptom",
-            "breathing",
-        ],
-        "medication": [
-            "medicine",
-            "medication",
-            "tablet",
-            "capsule",
-            "dose",
-            "prescription",
-            "drug",
-            "refill",
-        ],
-        "appointment": [
-            "appointment",
-            "schedule",
-            "reschedule",
-            "visit",
-            "doctor",
-            "clinic",
-            "consultation",
-        ],
-        "test_result": [
-            "result",
-            "laboratory",
-            "lab",
-            "scan",
-            "x-ray",
-            "mri",
-            "blood test",
-            "report",
-        ],
-    }
+    def __init__(self) -> None:
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            MODEL_PATH,
+            local_files_only=True,
+        )
+
+        self.model = AutoModelForSequenceClassification.from_pretrained(
+            MODEL_PATH,
+            local_files_only=True,
+        )
+
+        self.model.eval()
 
     def classify(
         self,
         request: MedicalClassificationRequest,
     ) -> MedicalClassificationResponse:
-        normalized_text = request.text.lower()
 
-        category_matches = {
-            category: [
-                term
-                for term in terms
-                if term in normalized_text
-            ]
-            for category, terms in self._category_terms.items()
-        }
-
-        selected_category = max(
-            category_matches,
-            key=lambda category: len(category_matches[category]),
+        inputs = self.tokenizer(
+            request.text,
+            return_tensors="pt",
+            truncation=True,
+            padding=True,
+            max_length=128,
         )
 
-        matched_terms = category_matches[selected_category]
+        with torch.no_grad():
+            outputs = self.model(**inputs)
 
-        if not matched_terms:
-            selected_category = "general"
-            confidence = 0.40
-            explanation = (
-                "No strong keyword pattern matched the configured healthcare "
-                "categories, so the text was assigned to the general category."
-            )
-        else:
-            confidence = min(
-                0.55 + (0.10 * len(matched_terms)),
-                0.95,
-            )
-            explanation = (
-                f"The text was classified as '{selected_category}' because "
-                f"it matched these terms: {', '.join(matched_terms)}."
-            )
+        probabilities = torch.softmax(
+            outputs.logits,
+            dim=-1,
+        )
+
+        prediction_id = probabilities.argmax(dim=-1).item()
+
+        confidence = probabilities[
+            0,
+            prediction_id,
+        ].item()
+
+        category = self.model.config.id2label[
+            prediction_id
+        ]
 
         return MedicalClassificationResponse(
-            category=selected_category,
-            confidence=round(confidence, 2),
-            matched_terms=matched_terms,
-            provider="local-baseline",
-            model_name="mediassist-keyword-classifier-v1",
-            explanation=explanation,
+            category=category,
+            confidence=round(confidence, 4),
+            matched_terms=[],
+            provider="local-finetuned",
+            model_name="medical-intent-distilbert",
+            explanation=(
+                "The category was predicted using the "
+                "fine-tuned DistilBERT medical intent "
+                "classification model."
+            ),
         )
 
 
